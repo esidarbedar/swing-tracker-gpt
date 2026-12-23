@@ -1,0 +1,40 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سوئینگ | دیدبان بازار</title><link rel="stylesheet" href="font.css"><link rel="stylesheet" href="ui.css">
+<body>
+<header><div class="shell flex">
+<div class="flex brand"><svg width="38" height="38" viewBox="0 0 40 40"><rect width="40" height="40" fill="#5146ee" rx="12"/><path d="M7 25l8-11 9 11 8-11" fill="none" stroke="white" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="31" cy="26" r="2.4" fill="#a0ffd6"/></svg>سوئینگ</div>
+<nav class="flex"><button id="market" class="active" onclick="go('market')"><i data-icon="grid"></i>دیدبان بازار</button><button id="regime" onclick="go('regime')"><i data-icon="pulse"></i>تغییر روند</button></nav>
+<div class="flex push"><button class="ico" title="راهنما" aria-label="راهنما" onclick="by('help').showModal()"><i data-icon="help"></i></button><button class="ico" id="theme" aria-label="تغییر تم" onclick="toggleTheme()"></button><button class="riskbtn" onclick="riskForm()"><i data-icon="sliders"></i>تنظیمات ریسک</button></div>
+</div></header>
+<main class="shell">
+<div class="flex toolbar"><h1 id="title">اسکنر سوئینگ</h1><div class="seg" id="marketmode"></div>
+<div class="flex push"><span id="status"></span><button class="primary" id="refresh" onclick="refresh()"><i data-icon="sync"></i>به‌روزرسانی</button></div></div>
+<div id="notice"></div>
+<div class="layout">
+<aside><section class="watch"><div class="flex head"><h2>فهرست ارزها</h2><small id="count"></small><button class="tiny push" onclick="searchOpen()"><i data-icon="plus"></i>افزودن ارز</button></div>
+<div id="filters" class="flex"></div><div id="list"></div></section>
+<section id="account"></section>
+</aside>
+<div class="workspace">
+<section id="plot"><div id="intro"></div><div class="flex tools"><div id="periods" class="seg"></div><div class="flex push" id="charttools"></div></div>
+<div id="sketchbar" role="toolbar" aria-label="ابزار ترسیم"></div>
+<div id="sketchnote" aria-live="polite"></div>
+<div id="tradeOverlay"></div><div id="legend" class="flex"></div><small id="frameNote" hidden></small><div id="canvasbox"><canvas id="chart" aria-label="نمودار قیمت و حجم بازار" dir="ltr"></canvas><div id="tooltip" hidden></div></div>
+<div id="stats"></div></section>
+<section id="analysis"><div id="tabs" class="flex"></div><div id="contents"></div></section>
+</div></div>
+<footer>تحلیل خودکار برای بررسی بازار است. سوئینگ فقط داده‌های عمومی را می‌خواند و سفارشی به صرافی نمی‌فرستد. <button onclick="by('help').showModal()">روش محاسبه و منابع</button></footer>
+</main>
+<dialog id="risk"><form id="riskform"><div class="flex"><h2>تنظیمات ریسک</h2><button type="button" class="ico push" onclick="by('risk').close()">×</button></div>
+<div class="two"><label>سرمایه (USDT)<input id="capital" type="number" required min="10" step="any"></label><label>ریسک هر معامله (%)<input id="percent" type="number" required min=".1" max="5" step="any"></label><label>هزینه هر سمت (%)<input id="cost" required type="number" min="0" max="1" step="any"></label><label>سقف اهرم فیوچرز<select id="lev"><option>2</option><option>3</option><option>5</option><option>10</option></select></label></div>
+<p id="preview" class="callout"></p><p>هزینه شامل کارمزد و لغزش است. اندازه موقعیت با فاصله حد ضرر و هزینه‌ها محاسبه می‌شود. اطلاعات این فرم در همین مرورگر می‌ماند.</p>
+<button class="primary wide">ذخیره تنظیمات</button></form></dialog>
+<dialog id="search"><div class="flex"><h2>افزودن به فهرست</h2><button class="ico push" onclick="by('search').close()">×</button></div><input id="query" type="search" placeholder="نام ارز یا نماد را وارد کنید" aria-label="جستجوی ارز" autocomplete="off"><div id="results"></div></dialog>
+<dialog id="help"><div class="flex"><h2>راهنمای سوئینگ</h2><button class="ico push" onclick="by('help').close()">×</button></div>
+<p>برای شروع، بازار و ارز را انتخاب کنید. نمودار ۱ ساعته، ۴ ساعته، روزانه و هفتگی را می‌توانید مقایسه کنید. تغییر بازه فقط نمایش نمودار را عوض می‌کند. خط‌چین‌های حمایت و مقاومت مرکز نزدیک‌ترین ناحیه روزانه‌اند.</p>
+<h3>سطوح ستاپ</h3><p>رنگ بنفش محدوده ورود و AVG میانگین ورود است. خط آبی NOW آخرین قیمت دریافتی اسپات را نشان می‌دهد. SL حد ضرر و TP1 تا TP3 سه هدف خروج با سهم‌های ۴۰، ۳۵ و ۲۵ درصد هستند. نواحی قرمز و سبز فاصله تا حد ضرر و اهداف‌اند. نمایش سطوح به معنی تأیید ورود نیست. برای مشاهده جزئیات کندل‌ها بدون تغییر مقیاس، سطوح را پنهان کنید.</p><h3>رسم روی نمودار</h3><p>روی دو نقطه بزنید یا بین آن‌ها بکشید. در کانال، نقطه سوم فاصله خط موازی را مشخص می‌کند و خط‌چین در وسط رسم می‌شود. برای تغییر شکل، ابزار انتخاب را بزنید و نقطه‌های آن را بکشید. ترسیم‌ها در همین مرورگر برای هر ارز و بازه جدا ذخیره می‌شوند.</p><p>خط اینفو قیمت ابتدا و انتها، تغییر به تتر و درصد، فاصله دو نقطه بر حسب کندل و ساعت یا روز، و حجم کل دارایی در کندل‌های دو سر و بین آن‌ها را نشان می‌دهد. حجم کندل باز هنوز کامل نیست.</p><p>با چرخ ماوس، دو انگشت یا دکمه‌های مثبت و منفی زوم کنید. در حالت انتخاب با کشیدن فضای خالی به کندل‌های قبلی بروید. دکمه بازنشانی، نمای آخرین کندل‌ها را برمی‌گرداند.</p><h3>تحلیل موقعیت</h3><p>موتور ردیاب اصلی پولبک، بازآزمایی، جمع‌آوری نقدینگی و لبه محدوده را ارزیابی می‌کند. امتیاز از ۱۰۰ احتمال موفقیت نیست. با مکث روی اصطلاحات زیرخط‌دار یا لمس آن‌ها توضیح را ببینید. حداقل امتیاز بررسی ورود ۶۵ است. شرط هر الگو نیز باید جداگانه بررسی شود. در اسپات فقط خرید و در فیوچرز هر دو جهت بررسی می‌شوند. تحلیل هر دو حالت بر پایه قیمت اسپات است. قیمت قرارداد دائمی و فاندینگ جداگانه نمایش داده می‌شوند.</p>
+<h3>داده‌ها و محدودیت‌ها</h3><p>کندل‌ها از OKX هستند و قیمت‌های قدیمی‌تر در صورت دسترسی از CoinGecko تکمیل می‌شوند. تغییر ۲۴ ساعته با قیمت ۶ کندل چهارساعته قبل مقایسه می‌شود و تقریبی است. آخرین کندل در حال تشکیل است و بر قیمت و بعضی شاخص‌ها اثر دارد. به‌روزرسانی با دکمه بالای صفحه انجام می‌شود.</p>
+<p>اگر شبکه قطع باشد، آخرین تصویر ذخیره‌شده بازار با تاریخ و بدون امکان استفاده از برنامه ورود نمایش داده می‌شود. تغییر وضعیت هفتگی با هشدار روزانه متفاوت است. نتایج را پیش از تصمیم‌گیری با صرافی خود بررسی کنید.</p>
+<a href="https://esidarbedar.github.io/swing-tracker/" target="_blank" rel="noopener">صفحه اصلی ردیاب ستاپ سوئینگ</a></dialog>
+<dialog id="copybox"><h2>خلاصه موقعیت</h2><textarea readonly id="copytext"></textarea><button class="wide primary" onclick="by('copybox').close()">بستن</button></dialog>
+<script src="engine.js"></script><script src="guide.js"></script><dialog id="labelBox"><form id="labelForm"><h3>یادداشت روی نمودار</h3><input id="labelText" placeholder="متن یادداشت" aria-label="متن یادداشت" maxlength="72" required dir="auto"><div class="flex"><button type="submit" class="primary">ثبت متن</button><button type="button" onclick="by('labelBox').close()">انصراف</button></div></form></dialog>
+<script src="overlay.js"></script><script src="sketch.js"></script><script src="app.js"></script></body></html>
