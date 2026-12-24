@@ -1,7 +1,7 @@
 function setupSketch(){
  const canvas=by('chart'),bar=by('sketchbar'),note=by('sketchnote'),clamp=(x,l,r)=>Math.min(r,Math.max(l,x))
  const defs={
- select:['انتخاب','M5 3l14 10-7 1-4 7z','شکل را انتخاب و جابه‌جا کنید یا نمودار را به طرفین بکشید.'],
+ select:['انتخاب','M5 3l14 10-7 1-4 7z','داخل نمودار را برای جابه‌جایی و محورها را برای زوم بکشید. دابل‌کلیک روی محور برای بازنشانی.'],
  trend:['خط روند','M6 18L18 6M2 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M18 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0','ابتدا و انتهای خط را مشخص کنید.'],
  channel:['کانال','M2 12L20 3M4 21L22 12M3 16.5L7 14.5M10 13L14 11M17 9.5L21 7.5','دو نقطه برای خط اول و نقطه سوم برای عرض کانال انتخاب کنید.'],
  box:['مستطیل','M3 5h18v14H3z','دو گوشه مقابل را مشخص کنید.'],
@@ -33,11 +33,12 @@ function setupSketch(){
   const start=clamp(total-n-(view.back||0),0,total-n),bars=a.slice(start,start+n),step=(end-9)/n,xx=i=>step*(i+.5)+2
   const levels=trade?[price,trade.stop,...trade.tps,...trade.zone]:[]
   const top=Math.max(...levels,...bars.map(x=>x.h)),bottom=Math.min(...levels,...bars.map(x=>x.l)),pad=(top-bottom||1)*.07
-  const hi=top+pad,lo=bottom-pad,range=hi-lo,yy=p=>17+(hi-p)/range*(H-100)
+  const auto=top-bottom+2*pad,range=view.range??auto,center=view.center??(top+bottom)/2
+  const hi=center+range/2,lo=center-range/2,yy=p=>17+(hi-p)/range*(H-100)
   const ix=t=>(t-bars[0].t)/unit,unit=({'1H':3600000,'4H':14400000,'1D':86400000,'1W':604800000})[period]
   const pixel=p=>({x:xx(ix(p.t)),y:yy(p.p)})
   const point=({x,y})=>({t:bars[clamp(Math.floor((x-2)/step),0,n-1)].t,p:hi-(clamp(y,2,H-30)-17)*range/(H-100)})
-  g={bars,a,total,start,n,end,step,xx,hi,lo,range,yy,pixel,point,H,unit}
+  g={bars,a,total,start,n,end,step,xx,hi,lo,range,yy,pixel,point,H,unit,auto,center}
   return g
  }
  function update(){
@@ -56,7 +57,7 @@ function setupSketch(){
   const n=clamp(Math.round(base.n*factor),Math.min(8,base.total),base.total)
   const fraction=clamp((x-2)/(base.end-9),0,1)
   const start=clamp(Math.round(base.start+(base.n-n)*fraction),0,base.total-n)
-  view={n,back:base.total-n-start};draw()
+  view={...view,n,back:base.total-n-start};draw()
  }
  function remove(){
   if(draft.length)clear()
@@ -169,16 +170,33 @@ function setupSketch(){
   if(gesture?.before)shapes=JSON.parse(gesture.before)
   clear();pinch=null;fingers.clear();draw()
  }
+ const axis=p=>p.y>=g.H-26?'time':p.x>=g.end?'price':''
+ function vertical(base,f,y){
+  const range=clamp(base.range*f,base.auto/80,base.auto*30)
+  const pivot=clamp((y-17)/(base.H-100),0,1)
+  view.center=base.center+(base.range-range)*(.5-pivot)
+  view.range=range
+  draw()
+ }
+ canvas.ondblclick=e=>{
+  if(!g)return
+  const ax=axis(loc(e))
+  if(ax==='price'){delete view.range;delete view.center}
+  else if(ax==='time'){delete view.n;delete view.back}
+  else return
+  draw()
+ }
  canvas.onpointerdown=e=>{
   if(!g||e.button!==0)return
   const p=loc(e)
-  if(p.x>g.end||p.y>g.H-24)return
+  const ax=axis(p)
   canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,p)
   if(fingers.size>=2){
    const [u,v]=fingers.values()
    if(gesture?.before)shapes=JSON.parse(gesture.before)
    gesture=null;pinch={base:g,x:(u.x+v.x)/2,span:Math.max(2,distance(u,v))};return
   }
+  if(ax){gesture={ax,p,base:g};ghost=null;draw();return}
   const target=tool==='select'?hit(p,e.pointerType==='touch'?16:9):null
   selected=target?.i??-1
   gesture={p,base:g,point:g.point(p),target,before:target?JSON.stringify(shapes):null,initial:target?shapes[target.i].pts:null,moved:false}
@@ -194,6 +212,8 @@ function setupSketch(){
    return
   }
   if(!gesture){
+   const ax=axis(p)
+   if(ax){ghost=null;draw();canvas.style.cursor=ax==='time'?'ew-resize':'ns-resize';return}
    if(draft.length){ghost=g.point(p);draw()}
    else if(tool==='select'&&e.pointerType!=='touch'&&p.x<g.end){const target=hit(p,8);draw(target?null:p.x);if(target)canvas.style.cursor='move'}
    return
@@ -201,6 +221,12 @@ function setupSketch(){
   const m=gesture
   if(!m.moved&&distance(m.p,p)<5)return
   m.moved=true
+  if(m.ax){
+   if(m.ax==='price')vertical(m.base,Math.exp((p.y-m.p.y)/145),m.base.H/2-33)
+   else zoom(Math.exp((p.x-m.p.x)/180),m.base.end,m.base)
+   canvas.style.cursor=m.ax==='price'?'ns-resize':'ew-resize'
+   return
+  }
   const point=m.base.point(p)
   if(tool!=='select'){
    if(tool==='label')return
@@ -214,7 +240,11 @@ function setupSketch(){
    shapes[i].pts=pts
   }else{
    const b=m.base
-   view={n:b.n,back:clamp(b.total-b.n-b.start+Math.round((p.x-m.p.x)/b.step),0,b.total-b.n)}
+   const dy=p.y-m.p.y
+   if(view.range!==undefined||Math.abs(dy)>4){
+    view.center=b.center+dy*b.range/(b.H-100);view.range=b.range
+   }
+   view={...view,n:b.n,back:clamp(b.total-b.n-b.start+Math.round((p.x-m.p.x)/b.step),0,b.total-b.n)}
   }
   draw()
  }
@@ -223,6 +253,7 @@ function setupSketch(){
   if(pinch){if(!fingers.size)pinch=null;return}
   if(!gesture||!g)return
   const m=gesture;gesture=null
+  if(m.ax){draw();return}
   if(tool!=='select'){add(m.base.point(loc(e)));return}
   if(m.target&&m.moved){record(m.before);store()}
   draw()
@@ -231,7 +262,10 @@ function setupSketch(){
  canvas.onpointerleave=()=>{if(!gesture&&!pinch){ghost=null;draw()}}
  canvas.addEventListener('wheel',e=>{
   if(!g||gesture||!e.deltaY)return
-  e.preventDefault();zoom(e.deltaY>0?1.16:.86,loc(e).x)
+  e.preventDefault()
+  const p=loc(e),f=e.deltaY>0?1.16:.86
+  if(axis(p)==='price')vertical(g,f,p.y)
+  else zoom(f,p.x)
  },{passive:false})
  document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.target.matches('input,textarea,select'))return

@@ -17,7 +17,7 @@ function renderTrade(d,list){
 }
 function priceTags(s,price,yy,H){
  const rows=[['SL',s.stop,'#cc394e'],['AVG',s.entry,'#7951ce'],...s.tps.map((v,i)=>['TP'+(i+1),v,'#007f64']),['NOW',price,'#2b62cd']]
- const tags=rows.map(([name,value,color])=>({name,value,color,y:yy(value)})).sort((a,b)=>a.y-b.y)
+ const tags=rows.map(([name,value,color])=>({name,value,color,y:yy(value)})).filter(t=>t.y>=9&&t.y<=H-36).sort((a,b)=>a.y-b.y)
  const gap=Math.min(23,(H-94)/5)
  let prev=10-gap
  for(const t of tags){t.pos=Math.max(t.y,prev+gap);prev=t.pos}

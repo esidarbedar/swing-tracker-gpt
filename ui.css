@@ -89,3 +89,13 @@ button[data-word],button [data-word]{cursor:pointer;text-decoration:none}
 .tcard details p{font-size:14px;overflow-wrap:anywhere}.tcard .pair{border-bottom:1px solid var(--line)}
 #openCount{font:12px Arial}.tmfoot{padding:15px 0 40px}
 @media(max-width:780px){#totals,.tmmetrics{grid-template-columns:1fr 1fr;gap:6px}.tmbar{gap:5px}.tmbar h1{font-size:19px}.tmbar button{font-size:12px;padding:6px}.tcard{padding:12px}.trow h2{font-size:16px}.tcard .tmmetrics>div,#totals>div{padding:9px}#totals strong,.tmmetrics strong{font-size:15px}nav.flex{gap:0}nav.flex button{font-size:13px;padding-inline:3px;gap:3px;white-space:nowrap;justify-content:center}nav.flex svg{display:none}#tradeDialog{padding:14px}}
+.coinrow{align-items:center;row-gap:6px;padding-block:12px}
+.coinrow .qline{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.qchip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:22px;font-size:12px;line-height:1.7;font-weight:500;background:var(--soft);color:var(--muted)}
+.qchip bdi{font:600 12px Arial}
+.qlong{color:var(--green);background:color-mix(in srgb,var(--green) 11%,var(--paper))}
+.qshort,.qstop{color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--paper))}
+.qreview,.selected .qwait{color:var(--blue);background:var(--tint)}
+.selected .qchip:not(.qlong,.qshort){background:var(--paper)}
+.coinrow.selected{box-shadow:inset 3px 0 var(--blue)}
+@media(max-width:880px){.coinrow{display:flex;align-items:stretch;min-width:164px;padding:9px 10px;gap:3px}.coinrow .qline{flex-direction:column;align-items:flex-start;gap:4px}.coinrow .qchip{font-size:11.5px}}

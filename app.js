@@ -43,6 +43,15 @@ function openTab(k){tab=+k;mainPage=tab===1?'regime':'market';render()}
 function spark(a,positive){
 let c=a.slice(-36).map(v=>v.c),lo=Math.min(...c),hi=Math.max(...c),path=c.map((v,i)=>(i?'L':'M')+(i*2.8).toFixed(1)+' '+(34-30*(v-lo)/(hi-lo||1)).toFixed(1)).join('')
 return '<svg class="spark" style="color:var(--'+(positive?'up':'down')+')" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="'+path+'V40H0Z" fill="currentColor" opacity=".075"/><path d="'+path+'" stroke-width="1.7" stroke="currentColor" vector-effect="non-scaling-stroke" fill="none"/></svg>'}
+function quickView(sym,d){
+ const items=setups(d),active=filter===2?items.findIndex(x=>canReview(x,d)):0
+ const s=items[sym===sel&&filter!==2?pick:active]||items[0]
+ const chip=(text,cls='',help='')=>'<span class="qchip '+cls+'" title="'+esc(help||text)+'">'+text+'</span>'
+ if(!s)return '<span class="qline">'+chip(d?.old?'آرشیو · به‌روزرسانی کنید':d?.an?'بدون ستاپ · صبر کنید':d?.error?'دریافت ناموفق':'دریافت داده…')+'</span>'
+ const a=decision(s,d),long=s.side==='long',dir=mode==='spot'?'خرید':long?'لانگ':'شورت'
+ const action=a.kind==='review'?'بررسی ورود':a.kind==='stop'?(a.dest==='refresh'?'به‌روزرسانی کنید':'از ورود صرف‌نظر کنید'):s.state==='watch'||d.price<s.zone[0]||d.price>s.zone[1]?'منتظر رسیدن به ناحیه':s.score<65?'داخل ناحیه · امتیاز کم':'داخل ناحیه · منتظر تأیید'
+ return '<span class="qline">'+chip(dir+' · '+types[s.type]+' · <bdi>'+s.score+'</bdi>',long?'qlong':'qshort','امتیاز ستاپ از ۱۰۰ است. این عدد احتمال موفقیت نیست.')+chip(action,'q'+a.kind,a.why+' '+a.action)+'</span>'
+}
 function renderList(){
 by('count').textContent=watch.length.toLocaleString('fa-IR')
 let has=s=>setups(cache[s]).length>0
@@ -50,7 +59,7 @@ by('filters').innerHTML=segment([['0','همه'],['1','دارای ستاپ ('+wat
 let list=by('list'),x=list.scrollLeft
 list.innerHTML=watch.filter(s=>filter===0||(filter===1?has(s):setups(cache[s]).some(t=>canReview(t,cache[s])))).map(s=>{
 let d=cache[s],up=d?.chg>=0
-return '<button class="coinrow '+(sel===s?'selected':'')+'" aria-pressed="'+(sel===s)+'" onclick="selectSymbol(\''+s+'\')">'+token(s)+'<span><b>'+s+'</b><small class="subname">'+(has(s)?'<i class="bullmark"></i>':'')+esc(names[s]||s)+'</small></span>'+(d?.an?spark(d.H4,up)+'<span class="quote"><b dir="ltr">'+px(d.price)+'</b><small class="'+(up?'up':'dn')+'">'+(d.old?'آرشیو':signed(d.chg))+'</small></span>':'<span></span><small>'+(d?.error?'بدون داده':'…')+'</small>')+'</button>'}).join('')||'<div class="empty">در این فیلتر ارزی پیدا نشد.</div>'
+return '<button class="coinrow '+(sel===s?'selected':'')+'" aria-pressed="'+(sel===s)+'" onclick="selectSymbol(\''+s+'\')">'+token(s)+'<span><b>'+s+'</b><small class="subname">'+(has(s)?'<i class="bullmark"></i>':'')+esc(names[s]||s)+'</small></span>'+(d?.an?spark(d.H4,up)+'<span class="quote"><b dir="ltr">'+px(d.price)+'</b><small class="'+(up?'up':'dn')+'">'+(d.old?'آرشیو':signed(d.chg))+'</small></span>':'<span></span><small>'+(d?.error?'بدون داده':'…')+'</small>')+quickView(s,d)+'</button>'}).join('')||'<div class="empty">در این فیلتر ارزی پیدا نشد.</div>'
 list.scrollLeft=x
 }
 function riskForm(){by('capital').value=conf.capital;by('percent').value=conf.riskPct;by('cost').value=+(conf.cost*100).toFixed(5);by('lev').value=conf.maxLev;budget();by('risk').showModal();annotate()}
@@ -145,7 +154,7 @@ curve(E.ema(vals,9),'#7164fa',1.7);curve(E.ema(vals,21),'#f1a331',1.7)
 ctx.restore()
 let b=last(bars),color=b.c>=b.o?up:down,y=yy(b.c)
 if(trade)drawTags(ctx,tags,end,W,line)
-else if(start+n===a.length){line(0,y,end,y,color,1,[2,3]);ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(end,y-10,W-end,20,4);ctx.fill();text((end+W)/2,y+4,px(b.c),'white','center','bold 11px Arial')}
+else if(start+n===a.length&&y>=10&&y<=H-36){line(0,y,end,y,color,1,[2,3]);ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(end,y-10,W-end,20,4);ctx.fill();text((end+W)/2,y+4,px(b.c),'white','center','bold 11px Arial')}
 pen.paint(ctx);if(mouse!=null){let i=Math.max(0,Math.min(n-1,Math.floor((mouse-2)/step))),b=bars[i];line(xx(i),5,xx(i),H-24,mut,1,[4,4]);tip.hidden=false;tip.style.left=xx(i)>W/2?'4px':'auto';tip.style.right=xx(i)>W/2?'auto':'4px';tip.textContent=new Date(b.t).toISOString().slice(0,16).replace('T',' ')+' UTC\nO   '+px(b.o)+'\nH   '+px(b.h)+'\nL   '+px(b.l)+'\nC   '+px(b.c)+'\nVol   '+fmt(b.v,1)}}
 const pen=setupSketch();new ResizeObserver(()=>draw()).observe(by('canvasbox'))
 toggleTheme(true)
