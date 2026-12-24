@@ -64,3 +64,28 @@ button[data-word],button [data-word]{cursor:pointer;text-decoration:none}
 #plot.tradeActive:not(.large) #canvasbox{height:clamp(375px,44vh,535px)}
 #plot.tradeActive.large #canvasbox{min-height:330px}
 @media(max-width:600px){.tradeRow{gap:5px}.tradeRow label{font-size:12px}.tradeRow select{font-size:12px;padding:4px}.tradeRow button{padding:5px;font-size:11px}.tradeRow small{order:3;width:100%}.tradeLevels{display:grid;grid-template-columns:1fr 1fr}.tradeLevels .entry{grid-column:1/-1}.tradeLevels span{padding:2px 4px}#plot.tradeActive:not(.large) #canvasbox{height:345px}}
+[hidden]{display:none!important}
+.tmbar,.trow,.tbuttons,#tmstatus,#alarm:not([hidden]){display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tmbar{margin:22px 0 14px}.tmbar>*:first-child,.trow>*:first-child,#tmstatus span{margin-inline-end:auto}
+#tmstatus,.tmfoot,.tmuted{color:var(--muted);font-size:13px}
+#totals,.tmmetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+#totals>div,.tmmetrics>div,.tcard,.tmempty{padding:15px 18px;border-radius:14px;background:var(--paper);border:1px solid var(--line);min-width:0}
+#totals strong,.tmmetrics strong{display:block;font:700 19px/1.7 Arial;overflow-wrap:anywhere;text-align:right;direction:ltr}
+#totals small,.tmmetrics small{display:block;font-size:13px}
+.tcard{margin-bottom:14px}.tcard .tmmetrics>div{background:var(--soft);border:none;padding:10px 14px}
+.tmmetrics strong{font-size:16px}
+.trow h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.trow .token{width:33px;height:33px}.tmempty{padding:48px 20px;text-align:center}.tmempty button{margin:14px auto}
+.tbuttons{margin-top:12px;gap:6px}.tbuttons button,#alarm button{font-size:13px;padding:7px 12px;background:var(--tint);color:var(--blue)}
+.tbuttons .danger{background:color-mix(in srgb,var(--red) 9%,transparent);color:var(--red)}
+.tadvice,#alarm:not([hidden]){background:var(--amber);color:var(--gold);border-radius:10px;padding:10px 15px;margin:10px 0;font-size:14px}
+#alarm:not([hidden]){margin:14px auto}#alarm button{margin-right:auto}
+.tadvice.urgent{color:var(--red);background:color-mix(in srgb,var(--red) 9%,transparent)}
+.tadvice.calm{color:var(--green);background:color-mix(in srgb,var(--green) 9%,transparent)}
+#tradeDialog{width:min(94%,560px)}#tmform .tg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+#tmform label{display:block;font-size:13px}#tmform input,#tmform select{margin:3px 0 9px;padding:7px 10px}
+#tmform select{direction:rtl}#tmform p{font-size:13px;margin:6px 0}
+#tmform .trow{margin-bottom:10px}#tmform .error{color:var(--red)}#tmform .primary{justify-content:center;width:100%;margin-top:12px}
+.tcard details p{font-size:14px;overflow-wrap:anywhere}.tcard .pair{border-bottom:1px solid var(--line)}
+#openCount{font:12px Arial}.tmfoot{padding:15px 0 40px}
+@media(max-width:780px){#totals,.tmmetrics{grid-template-columns:1fr 1fr;gap:6px}.tmbar{gap:5px}.tmbar h1{font-size:19px}.tmbar button{font-size:12px;padding:6px}.tcard{padding:12px}.trow h2{font-size:16px}.tcard .tmmetrics>div,#totals>div{padding:9px}#totals strong,.tmmetrics strong{font-size:15px}nav.flex{gap:0}nav.flex button{font-size:13px;padding-inline:3px;gap:3px;white-space:nowrap;justify-content:center}nav.flex svg{display:none}#tradeDialog{padding:14px}}

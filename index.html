@@ -1,10 +1,18 @@
-<!doctype html><html lang="fa" dir="rtl"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سوئینگ | دیدبان بازار</title><link rel="stylesheet" href="font.css"><link rel="stylesheet" href="ui.css">
+<!doctype html><html lang="fa" dir="rtl"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سوئینگ | دیدبان بازار</title><link rel="stylesheet" href="font.css"><link rel="stylesheet" href="ui.css?v=20261224">
 <body>
 <header><div class="shell flex">
 <div class="flex brand"><svg width="38" height="38" viewBox="0 0 40 40"><rect width="40" height="40" fill="#5146ee" rx="12"/><path d="M7 25l8-11 9 11 8-11" fill="none" stroke="white" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="31" cy="26" r="2.4" fill="#a0ffd6"/></svg>سوئینگ</div>
-<nav class="flex"><button id="market" class="active" onclick="go('market')"><i data-icon="grid"></i>دیدبان بازار</button><button id="regime" onclick="go('regime')"><i data-icon="pulse"></i>تغییر روند</button></nav>
+<nav class="flex"><button id="market" class="active" onclick="TM.leave();go('market')"><i data-icon="grid"></i>دیدبان بازار</button><button id="regime" onclick="TM.leave();go('regime')"><i data-icon="pulse"></i>تغییر روند</button><button id="myTrades" onclick="TM.open()">معاملات من <span id="openCount"></span></button></nav>
 <div class="flex push"><button class="ico" title="راهنما" aria-label="راهنما" onclick="by('help').showModal()"><i data-icon="help"></i></button><button class="ico" id="theme" aria-label="تغییر تم" onclick="toggleTheme()"></button><button class="riskbtn" onclick="riskForm()"><i data-icon="sliders"></i>تنظیمات ریسک</button></div>
 </div></header>
+<div class="shell" id="alarm" hidden></div>
+<div id="manager" class="shell" hidden>
+<div class="tmbar"><h1>معاملات من</h1><button class="tiny" onclick="TM.telegram()">راهنمای پایش</button><button class="primary" onclick="TM.form()">＋ ثبت معامله</button></div>
+<div id="tmstatus"></div><div id="totals"></div>
+<div class="tmbar"><div id="tmTabs" class="seg"></div><button class="tiny" onclick="TM.sync()">به‌روزرسانی</button></div>
+<div id="positions"></div>
+<p class="tmfoot">مبالغ به تتر هستند. قیمت مرجع، آخرین معامله اسپات یا قرارداد دائمی تتر در OKX است. هشدار، اجرای سفارش را تأیید نمی‌کند. حد ضرر را در صرافی هم ثبت کنید. فاندینگ واقعی را دستی وارد کنید.</p></div>
+<dialog id="tradeDialog"><form id="tmform"></form></dialog>
 <main class="shell">
 <div class="flex toolbar"><h1 id="title">اسکنر سوئینگ</h1><div class="seg" id="marketmode"></div>
 <div class="flex push"><span id="status"></span><button class="primary" id="refresh" onclick="refresh()"><i data-icon="sync"></i>به‌روزرسانی</button></div></div>
@@ -36,5 +44,5 @@
 <p>اگر شبکه قطع باشد، آخرین تصویر ذخیره‌شده بازار با تاریخ و بدون امکان استفاده از برنامه ورود نمایش داده می‌شود. تغییر وضعیت هفتگی با هشدار روزانه متفاوت است. نتایج را پیش از تصمیم‌گیری با صرافی خود بررسی کنید.</p>
 <a href="https://esidarbedar.github.io/swing-tracker/" target="_blank" rel="noopener">صفحه اصلی ردیاب ستاپ سوئینگ</a></dialog>
 <dialog id="copybox"><h2>خلاصه موقعیت</h2><textarea readonly id="copytext"></textarea><button class="wide primary" onclick="by('copybox').close()">بستن</button></dialog>
-<script src="engine.js"></script><script src="guide.js"></script><dialog id="labelBox"><form id="labelForm"><h3>یادداشت روی نمودار</h3><input id="labelText" placeholder="متن یادداشت" aria-label="متن یادداشت" maxlength="72" required dir="auto"><div class="flex"><button type="submit" class="primary">ثبت متن</button><button type="button" onclick="by('labelBox').close()">انصراف</button></div></form></dialog>
-<script src="overlay.js"></script><script src="sketch.js"></script><script src="app.js"></script></body></html>
+<script src="engine.js?v=20261224"></script><script src="guide.js?v=20261224"></script><dialog id="labelBox"><form id="labelForm"><h3>یادداشت روی نمودار</h3><input id="labelText" placeholder="متن یادداشت" aria-label="متن یادداشت" maxlength="72" required dir="auto"><div class="flex"><button type="submit" class="primary">ثبت متن</button><button type="button" onclick="by('labelBox').close()">انصراف</button></div></form></dialog>
+<script src="overlay.js?v=20261224"></script><script src="sketch.js?v=20261224"></script><script src="app.js?v=20261224"></script><script src="book.js?v=20261224"></script><script src="manager.js?v=20261224"></script></body></html>
